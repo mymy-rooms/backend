@@ -15,7 +15,10 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "U001", "사용자를 찾을 수 없습니다."),
 
     // DIARY
-    DIARY_NOT_FOUND(HttpStatus.NOT_FOUND, "D001", "기록을 찾을 수 없습니다.");
+    DIARY_NOT_FOUND(HttpStatus.NOT_FOUND, "D001", "기록을 찾을 수 없습니다."),
+
+    // ROOM
+    ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "R001", "테마를 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String code;
