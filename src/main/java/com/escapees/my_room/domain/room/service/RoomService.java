@@ -35,7 +35,7 @@ public class RoomService {
     }
 
     public RoomResponse getRoomDetail(Long roomId) {
-        Room room = findRoom(roomId);
+        Room room = findActiveRoom(roomId);
         return RoomResponse.from(room);
     }
 
@@ -45,8 +45,13 @@ public class RoomService {
         room.update(request.roomName(), request.categories(), request.status());
     }
 
-    private Room findRoom(Long roomId) {
+    private Room findActiveRoom(Long roomId) {
         return roomRepository.findByRoomIdAndStatus(roomId, RoomStatus.ACTIVE)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ROOM_NOT_FOUND));
+    }
+
+    private Room findRoom(Long roomId) {
+        return roomRepository.findById(roomId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ROOM_NOT_FOUND));
     }
 }
