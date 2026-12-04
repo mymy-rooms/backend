@@ -11,7 +11,8 @@ import java.time.LocalDateTime;
 @Builder(access = AccessLevel.PROTECTED)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-@Table(name = "wishes")
+@Table(name = "wishes",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "room_id"}))
 public class Wish extends Timestamped {
 
     @Id
