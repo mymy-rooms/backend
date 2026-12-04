@@ -32,10 +32,12 @@ public class RoomService {
         return RoomResponse.of(storeName, roomRepository.save(room));
     }
 
-    // TODO: 필터링
+    // TODO: 필터링, 매장 한 번에 조회
     public List<RoomResponse> getRooms() {
         List<Room> rooms = roomRepository.findByStatus(RoomStatus.ACTIVE);
-        return rooms.stream().map(room -> RoomResponse.of(findStore(room.getStoreId()).getStoreName(), room)).toList();
+        return rooms.stream()
+                .flatMap(room -> storeRepository.findByStoreIdAndStatus(room.getStoreId(), StoreStatus.ACTIVE)
+                .stream().map(store -> RoomResponse.of(store.getStoreName(), room))).toList();
     }
 
     public RoomResponse getRoomDetail(Long roomId) {

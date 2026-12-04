@@ -6,6 +6,7 @@ import com.escapees.my_room.domain.store.service.StoreService;
 import com.escapees.my_room.global.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class StoreController {
 
     @PostMapping
     @Operation(description = "매장 등록")
-    public ResponseEntity<ApiResponse<StoreResponse>> create(@RequestBody StoreRequest request) {
+    public ResponseEntity<ApiResponse<StoreResponse>> create(@Valid @RequestBody StoreRequest request) {
         StoreResponse response = storeService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response));
     }
