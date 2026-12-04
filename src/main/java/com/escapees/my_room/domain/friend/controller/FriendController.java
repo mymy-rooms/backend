@@ -1,6 +1,8 @@
 package com.escapees.my_room.domain.friend.controller;
 
+import com.escapees.my_room.domain.friend.dto.FriendDetailResponse;
 import com.escapees.my_room.domain.friend.dto.FriendRequest;
+import com.escapees.my_room.domain.friend.dto.FriendRequestResponse;
 import com.escapees.my_room.domain.friend.dto.FriendResponse;
 import com.escapees.my_room.domain.friend.entity.Friend;
 import com.escapees.my_room.domain.friend.service.FriendService;
@@ -26,10 +28,10 @@ public class FriendController {
 
     @PostMapping("/requests")
     @Operation(summary = "친구 신청")
-    public ResponseEntity<Void> request(@UserId Long userId,
-                                        @Valid @RequestBody FriendRequest request) {
-        friendService.request(userId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<ApiResponse<FriendRequestResponse>> request(@UserId Long userId,
+                                                                      @Valid @RequestBody FriendRequest request) {
+        FriendRequestResponse response = friendService.request(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response));
     }
 
     @GetMapping("/requests/received")
@@ -59,5 +61,14 @@ public class FriendController {
                                              @PathVariable Long friendId) {
         friendService.delete(userId, friendId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{friendId}")
+    @Operation(summary = "친구 상세 조회 (닉네임, 친구의 위시 목록)")
+    public ResponseEntity<ApiResponse<FriendDetailResponse>> getFriendDetail(
+            @UserId Long userId,
+            @PathVariable Long friendId
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(friendService.getFriendDetail(userId, friendId)));
     }
 }

@@ -1,12 +1,15 @@
 package com.escapees.my_room.domain.friend.service;
 
+import com.escapees.my_room.domain.friend.dto.FriendDetailResponse;
 import com.escapees.my_room.domain.friend.dto.FriendRequest;
+import com.escapees.my_room.domain.friend.dto.FriendRequestResponse;
 import com.escapees.my_room.domain.friend.dto.FriendResponse;
 import com.escapees.my_room.domain.friend.entity.Friend;
 import com.escapees.my_room.domain.friend.enums.FriendStatus;
 import com.escapees.my_room.domain.friend.repository.FriendRepository;
 import com.escapees.my_room.domain.user.entity.User;
 import com.escapees.my_room.domain.user.repository.UserRepository;
+import com.escapees.my_room.domain.wish.service.WishService;
 import com.escapees.my_room.global.exception.BusinessException;
 import com.escapees.my_room.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +27,10 @@ public class FriendService {
 
     private final FriendRepository friendRepository;
     private final UserRepository userRepository;
+    private final WishService wishService;
 
     @Transactional
-    public void request(Long userId, FriendRequest request) {
+    public FriendRequestResponse request(Long userId, FriendRequest request) {
         Long toUserId = request.toUserId();
         if (userId.equals(toUserId)) throw new BusinessException(ErrorCode.FRIEND_NOT_SELF);
         if (!userRepository.existsById(toUserId)) throw new BusinessException(ErrorCode.USER_NOT_FOUND);
@@ -35,12 +39,13 @@ public class FriendService {
             Friend friend = reverse.get();
             if (friend.getStatus() == FriendStatus.PENDING) {
                 friend.accept();
-                return;
+                return new FriendRequestResponse(friend.getFriendId(), true);
             }
             throw new BusinessException(ErrorCode.ALREADY_FRIEND);
         }
         if (friendRepository.existsBetween(userId, toUserId)) throw new BusinessException(ErrorCode.ALREADY_FRIEND);
-        friendRepository.save(Friend.request(userId, toUserId));
+        Friend saved = friendRepository.save(Friend.request(userId, toUserId));
+        return new FriendRequestResponse(saved.getFriendId(), false);
     }
 
     public List<FriendResponse> getRequests(Long userId) {
@@ -66,6 +71,16 @@ public class FriendService {
         boolean isConnected = friend.getFromUserId().equals(userId) || friend.getToUserId().equals(userId);
         if (!isConnected) throw new BusinessException(ErrorCode.FRIEND_NOT_FOUND);
         friendRepository.delete(friend);
+    }
+
+    public FriendDetailResponse getFriendDetail(Long userId, Long friendId) {
+        Friend friend = findFriend(friendId);
+        boolean isMember = friend.getFromUserId().equals(userId) || friend.getToUserId().equals(userId);
+        if (!isMember || friend.getStatus() != FriendStatus.ACCEPTED) throw new BusinessException(ErrorCode.FRIEND_NOT_FOUND);
+        Long otherId = friend.getFromUserId().equals(userId) ? friend.getToUserId() : friend.getFromUserId();
+        User other = userRepository.findById(otherId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        return new FriendDetailResponse(friendId, other.getUserId(), other.getNickname(), wishService.getWishesOf(otherId));
     }
 
     private Friend findFriend(Long friendId) {
