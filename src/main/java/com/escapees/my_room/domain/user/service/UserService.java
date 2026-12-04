@@ -1,9 +1,6 @@
 package com.escapees.my_room.domain.user.service;
 
-import com.escapees.my_room.domain.user.dto.LoginRequest;
-import com.escapees.my_room.domain.user.dto.LoginResponse;
-import com.escapees.my_room.domain.user.dto.SignUpRequest;
-import com.escapees.my_room.domain.user.dto.SignUpResponse;
+import com.escapees.my_room.domain.user.dto.*;
 import com.escapees.my_room.domain.user.entity.User;
 import com.escapees.my_room.domain.user.repository.UserRepository;
 import com.escapees.my_room.global.exception.BusinessException;
@@ -36,5 +33,11 @@ public class UserService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.LOGIN_FAILED));
         if (!passwordEncoder.matches(request.password(), user.getPassword())) throw new BusinessException(ErrorCode.LOGIN_FAILED);
         return new LoginResponse(jwtProvider.createToken(user.getUserId()));
+    }
+
+    public UserSearchResponse searchByNickname(String nickname) {
+        User user = userRepository.findByNickname(nickname)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        return UserSearchResponse.from(user);
     }
 }
