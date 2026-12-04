@@ -1,6 +1,5 @@
 package com.escapees.my_room.domain.user.dto;
 
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 

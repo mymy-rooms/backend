@@ -49,7 +49,7 @@ public class DiaryService {
     }
 
     private Diary findDiary(Long userId, Long diaryId) {
-        return diaryRepository.findBByUserIdAndDiaryIdAndDeletedAtIsNull(userId, diaryId)
+        return diaryRepository.findByUserIdAndDiaryIdAndDeletedAtIsNull(userId, diaryId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.DIARY_NOT_FOUND));
     }
 }

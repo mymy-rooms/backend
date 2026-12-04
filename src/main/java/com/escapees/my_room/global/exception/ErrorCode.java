@@ -30,7 +30,12 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "카테고리를 찾을 수 없습니다."),
 
     // WISH
-    WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "W001", "위시 내역을 찾을 수 없습니다.");
+    WISH_NOT_FOUND(HttpStatus.NOT_FOUND, "W001", "위시 내역을 찾을 수 없습니다."),
+
+    // FRIEND
+    FRIEND_NOT_SELF(HttpStatus.BAD_REQUEST, "F001", "자신에게 친구신청을 보낼 수 없습니다."),
+    ALREADY_FRIEND(HttpStatus.BAD_REQUEST, "F002", "이미 친구이거나 신청 중입니다."),
+    FRIEND_NOT_FOUND(HttpStatus.NOT_FOUND, "F003", "친구 관계를 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String code;
