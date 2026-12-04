@@ -1,5 +1,6 @@
 package com.escapees.my_room.domain.user.entity;
 
+import com.escapees.my_room.global.common.Timestamped;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -9,18 +10,26 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Table(name = "users")
-public class User {
+public class User extends Timestamped {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
 
-    @Column(nullable = false)
+    @Column(unique = true)
     private String username;
 
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    @Column(unique = true)
     private String nickname;
+
+    public static User create(String username, String password, String nickname) {
+        return User.builder()
+                .username(username)
+                .password(password)
+                .nickname(nickname)
+                .build();
+    }
 }

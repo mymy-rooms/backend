@@ -13,6 +13,9 @@ public enum ErrorCode {
 
     // USER
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "U001", "사용자를 찾을 수 없습니다."),
+    USERNAME_DUPLICATED(HttpStatus.CONFLICT, "U002", "중복되는 아이디입니다."),
+    NICKNAME_DUPLICATED(HttpStatus.CONFLICT, "U003", "중복되는 닉네임입니다."),
+    LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "U004", "로그인에 실패했습니다."),
 
     // DIARY
     DIARY_NOT_FOUND(HttpStatus.NOT_FOUND, "D001", "기록을 찾을 수 없습니다."),

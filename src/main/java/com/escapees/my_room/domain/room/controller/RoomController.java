@@ -5,6 +5,7 @@ import com.escapees.my_room.domain.room.dto.RoomResponse;
 import com.escapees.my_room.domain.room.dto.RoomUpdateRequest;
 import com.escapees.my_room.domain.room.service.RoomService;
 import com.escapees.my_room.global.common.ApiResponse;
+import com.escapees.my_room.global.jwt.UserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,16 +34,15 @@ public class RoomController {
 
     @GetMapping
     @Operation(summary = "활성화된 테마 조회")
-    public ResponseEntity<ApiResponse<List<RoomResponse>>> getRooms() {
-        Long userId = 1L;
+    public ResponseEntity<ApiResponse<List<RoomResponse>>> getRooms(@UserId Long userId) {
         List<RoomResponse> responses = roomService.getRooms(userId);
         return ResponseEntity.ok(ApiResponse.success(responses));
     }
 
     @GetMapping("/{roomId}")
     @Operation(summary = "테마 상세 조회")
-    public ResponseEntity<ApiResponse<RoomResponse>> getRoomDetail(@PathVariable Long roomId) {
-        Long userId = 1L;
+    public ResponseEntity<ApiResponse<RoomResponse>> getRoomDetail(@UserId Long userId,
+                                                                   @PathVariable Long roomId) {
         RoomResponse response = roomService.getRoomDetail(userId, roomId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
