@@ -27,24 +27,19 @@ public class Room extends Timestamped {
     private String roomName;
 
     @Column(nullable = false)
-    private List<RoomCategory> categories;
-
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private RoomStatus status;
 
-    public static Room create(Long storeId, String roomName, List<RoomCategory> categories) {
+    public static Room create(Long storeId, String roomName) {
         return Room.builder()
                 .storeId(storeId)
                 .roomName(roomName)
-                .categories(categories)
                 .status(RoomStatus.ACTIVE)
                 .build();
     }
 
-    public void update(String roomName, List<RoomCategory> categories, RoomStatus status) {
+    public void update(String roomName, RoomStatus status) {
         if (roomName != null) this.roomName = roomName;
-        if (categories != null) this.categories = categories;
         if (status != null) this.status = status;
     }
 }

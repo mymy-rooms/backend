@@ -1,10 +1,14 @@
 package com.escapees.my_room.domain.room.service;
 
+import com.escapees.my_room.domain.category.entity.Category;
+import com.escapees.my_room.domain.category.repository.CategoryRepository;
 import com.escapees.my_room.domain.room.dto.RoomRequest;
 import com.escapees.my_room.domain.room.dto.RoomResponse;
 import com.escapees.my_room.domain.room.dto.RoomUpdateRequest;
 import com.escapees.my_room.domain.room.entity.Room;
+import com.escapees.my_room.domain.room.entity.RoomCategory;
 import com.escapees.my_room.domain.room.enums.RoomStatus;
+import com.escapees.my_room.domain.room.repository.RoomCategoryRepository;
 import com.escapees.my_room.domain.room.repository.RoomRepository;
 import com.escapees.my_room.domain.store.entity.Store;
 import com.escapees.my_room.domain.store.enums.StoreStatus;
@@ -15,7 +19,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -24,31 +30,47 @@ public class RoomService {
 
     private final RoomRepository roomRepository;
     private final StoreRepository storeRepository;
+    private final CategoryRepository categoryRepository;
+    private final RoomCategoryRepository roomCategoryRepository;
 
     @Transactional
     public RoomResponse create(RoomRequest request) {
         String storeName = findStore(request.storeId()).getStoreName();
-        Room room = Room.create(request.storeId(), request.roomName(), request.categories());
-        return RoomResponse.of(storeName, roomRepository.save(room));
+        List<Category> categories = findCategories(request.categoryIds());
+        Room room = roomRepository.save(Room.create(request.storeId(), request.roomName()));
+        saveCategory(room.getRoomId(), categories);
+        return RoomResponse.of(storeName, room, categories);
     }
 
     // TODO: 필터링, 매장 한 번에 조회
     public List<RoomResponse> getRooms() {
         List<Room> rooms = roomRepository.findByStatus(RoomStatus.ACTIVE);
-        return rooms.stream()
-                .flatMap(room -> storeRepository.findByStoreIdAndStatus(room.getStoreId(), StoreStatus.ACTIVE)
-                .stream().map(store -> RoomResponse.of(store.getStoreName(), room))).toList();
+        List<RoomResponse> responses = new ArrayList<>();
+        for (Room room: rooms) {
+            Optional<Store> store = storeRepository.findByStoreIdAndStatus(room.getStoreId(), StoreStatus.ACTIVE);
+            if (store.isEmpty()) continue;
+            List<Category> categories = findCategoryByRoomId(room.getRoomId());
+            responses.add(RoomResponse.of(store.get().getStoreName(), room, categories));
+        }
+        return responses;
     }
 
     public RoomResponse getRoomDetail(Long roomId) {
         Room room = findActiveRoom(roomId);
-        return RoomResponse.of(findStore(room.getStoreId()).getStoreName(), room);
+        String storeName = findStore(room.getStoreId()).getStoreName();
+        return RoomResponse.of(storeName, room, findCategoryByRoomId(roomId));
     }
 
     @Transactional
     public void update(Long roomId, RoomUpdateRequest request) {
         Room room = findRoom(roomId);
-        room.update(request.roomName(), request.categories(), request.status());
+        room.update(request.roomName(), request.status());
+        if (request.categoryIds() != null) {
+            List<Category> categories = findCategories(request.categoryIds());
+            roomCategoryRepository.deleteByRoomId(roomId);
+            roomCategoryRepository.flush();
+            saveCategory(roomId, categories);
+        }
     }
 
     private Room findActiveRoom(Long roomId) {
@@ -64,5 +86,26 @@ public class RoomService {
     private Store findStore(Long storeId) {
         return storeRepository.findByStoreIdAndStatus(storeId, StoreStatus.ACTIVE)
                 .orElseThrow(() -> new BusinessException(ErrorCode.STORE_NOT_FOUND));
+    }
+
+    private List<Category> findCategories(List<Long> categoryIds) {
+        List<Long> ids = categoryIds.stream().distinct().toList();
+        List<Category> categories = categoryRepository.findAllById(ids);
+        if (categories.size() != ids.size()) throw new BusinessException(ErrorCode.CATEGORY_NOT_FOUND);
+        return categories;
+    }
+
+    private List<Category> findCategoryByRoomId(Long roomId) {
+        List<Long> categoryIds = roomCategoryRepository.findByRoomId(roomId)
+                .stream().map(RoomCategory::getCategoryId)
+                .toList();
+        return categoryRepository.findAllById(categoryIds);
+    }
+
+    private void saveCategory(Long roomId, List<Category> categories) {
+        List<RoomCategory> roomCategories = categories.stream()
+                .map(category -> RoomCategory.create(roomId, category.getCategoryId()))
+                .toList();
+        roomCategoryRepository.saveAll(roomCategories);
     }
 }
