@@ -7,7 +7,7 @@ import java.util.List;
 
 public record RoomUpdateRequest(
         String roomName,
-        List<RoomCategory> categories,
+        List<Long> categoryIds,
         RoomStatus status
 ) {
 }
