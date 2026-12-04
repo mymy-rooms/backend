@@ -13,6 +13,8 @@ import com.escapees.my_room.domain.room.repository.RoomRepository;
 import com.escapees.my_room.domain.store.entity.Store;
 import com.escapees.my_room.domain.store.enums.StoreStatus;
 import com.escapees.my_room.domain.store.repository.StoreRepository;
+import com.escapees.my_room.domain.wish.entity.Wish;
+import com.escapees.my_room.domain.wish.repository.WishRepository;
 import com.escapees.my_room.global.exception.BusinessException;
 import com.escapees.my_room.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +36,7 @@ public class RoomService {
     private final StoreRepository storeRepository;
     private final CategoryRepository categoryRepository;
     private final RoomCategoryRepository roomCategoryRepository;
+    private final WishRepository wishRepository;
 
     @Transactional
     public RoomResponse create(RoomRequest request) {
@@ -39,26 +44,31 @@ public class RoomService {
         List<Category> categories = findCategories(request.categoryIds());
         Room room = roomRepository.save(Room.create(request.storeId(), request.roomName()));
         saveCategory(room.getRoomId(), categories);
-        return RoomResponse.of(storeName, room, categories);
+        return RoomResponse.of(storeName, room, categories, false);
     }
 
     // TODO: 필터링, 매장 한 번에 조회
-    public List<RoomResponse> getRooms() {
+    public List<RoomResponse> getRooms(Long userId) {
+        Set<Long> wishedRoomIds = wishRepository.findByUserId(userId)
+                .stream().map(Wish::getRoomId)
+                .collect(Collectors.toSet());
         List<Room> rooms = roomRepository.findByStatus(RoomStatus.ACTIVE);
         List<RoomResponse> responses = new ArrayList<>();
         for (Room room: rooms) {
             Optional<Store> store = storeRepository.findByStoreIdAndStatus(room.getStoreId(), StoreStatus.ACTIVE);
             if (store.isEmpty()) continue;
             List<Category> categories = findCategoryByRoomId(room.getRoomId());
-            responses.add(RoomResponse.of(store.get().getStoreName(), room, categories));
+            boolean wished = wishedRoomIds.contains(room.getRoomId());
+            responses.add(RoomResponse.of(store.get().getStoreName(), room, categories, wished));
         }
         return responses;
     }
 
-    public RoomResponse getRoomDetail(Long roomId) {
+    public RoomResponse getRoomDetail(Long userId, Long roomId) {
         Room room = findActiveRoom(roomId);
         String storeName = findStore(room.getStoreId()).getStoreName();
-        return RoomResponse.of(storeName, room, findCategoryByRoomId(roomId));
+        boolean wished = wishRepository.existsByUserIdAndRoomId(userId, roomId);
+        return RoomResponse.of(storeName, room, findCategoryByRoomId(roomId), wished);
     }
 
     @Transactional

@@ -11,15 +11,17 @@ public record RoomResponse(
         Long storeId,
         String storeName,
         String roomName,
-        List<CategoryResponse> categories
+        List<CategoryResponse> categories,
+        boolean wished
 ) {
-    public static RoomResponse of(String storeName, Room room, List<Category> categories) {
+    public static RoomResponse of(String storeName, Room room, List<Category> categories, boolean wished) {
         return new RoomResponse(
                 room.getRoomId(),
                 room.getStoreId(),
                 storeName,
                 room.getRoomName(),
-                categories.stream().map(CategoryResponse::from).toList()
+                categories.stream().map(CategoryResponse::from).toList(),
+                wished
         );
     }
 }

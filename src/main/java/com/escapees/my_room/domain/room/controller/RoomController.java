@@ -34,14 +34,16 @@ public class RoomController {
     @GetMapping
     @Operation(summary = "활성화된 테마 조회")
     public ResponseEntity<ApiResponse<List<RoomResponse>>> getRooms() {
-        List<RoomResponse> responses = roomService.getRooms();
+        Long userId = 1L;
+        List<RoomResponse> responses = roomService.getRooms(userId);
         return ResponseEntity.ok(ApiResponse.success(responses));
     }
 
     @GetMapping("/{roomId}")
     @Operation(summary = "테마 상세 조회")
     public ResponseEntity<ApiResponse<RoomResponse>> getRoomDetail(@PathVariable Long roomId) {
-        RoomResponse response = roomService.getRoomDetail(roomId);
+        Long userId = 1L;
+        RoomResponse response = roomService.getRoomDetail(userId, roomId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
