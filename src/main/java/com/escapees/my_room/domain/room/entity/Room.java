@@ -30,6 +30,7 @@ public class Room extends Timestamped {
     private List<RoomCategory> categories;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private RoomStatus status;
 
     public static Room create(Long storeId, String roomName, List<RoomCategory> categories) {

@@ -18,7 +18,10 @@ public enum ErrorCode {
     DIARY_NOT_FOUND(HttpStatus.NOT_FOUND, "D001", "기록을 찾을 수 없습니다."),
 
     // ROOM
-    ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "R001", "테마를 찾을 수 없습니다.");
+    ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "R001", "테마를 찾을 수 없습니다."),
+
+    // STORE
+    STORE_NOT_FOUND(HttpStatus.NOT_FOUND, "S001", "매장을 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String code;

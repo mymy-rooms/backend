@@ -8,13 +8,15 @@ import java.util.List;
 public record RoomResponse(
         Long roomId,
         Long storeId,
+        String storeName,
         String roomName,
         List<RoomCategory> categories
 ) {
-    public static RoomResponse from(Room room) {
+    public static RoomResponse of(String storeName, Room room) {
         return new RoomResponse(
                 room.getRoomId(),
                 room.getStoreId(),
+                storeName,
                 room.getRoomName(),
                 room.getCategories()
         );
