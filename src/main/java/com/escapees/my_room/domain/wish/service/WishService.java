@@ -1,6 +1,6 @@
 package com.escapees.my_room.domain.wish.service;
 
-import com.escapees.my_room.domain.room.dto.RoomResponse;
+import com.escapees.my_room.domain.wish.dto.FriendWishResponse;
 import com.escapees.my_room.domain.room.entity.Room;
 import com.escapees.my_room.domain.room.enums.RoomStatus;
 import com.escapees.my_room.domain.room.repository.RoomRepository;
@@ -70,5 +70,21 @@ public class WishService {
         return storeRepository.findById(storeId)
                 .map(Store::getStoreName)
                 .orElseThrow(() -> new BusinessException(ErrorCode.STORE_NOT_FOUND));
+    }
+
+    public List<FriendWishResponse> getWishesOf(Long userId) {
+        List<FriendWishResponse> responses = new ArrayList<>();
+        for (Wish wish: wishRepository.findByUserId(userId)) {
+            Optional<Room> room = roomRepository.findByRoomIdAndStatus(wish.getRoomId(), RoomStatus.ACTIVE);
+            if (room.isEmpty()) continue;
+            String storeName = findStoreName(room.get().getStoreId());
+            responses.add(new FriendWishResponse(
+                    room.get().getRoomId(),
+                    room.get().getRoomName(),
+                    storeName,
+                    wish.isDone()
+            ));
+        }
+        return responses;
     }
 }

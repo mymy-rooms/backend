@@ -1,9 +1,6 @@
 package com.escapees.my_room.domain.user.controller;
 
-import com.escapees.my_room.domain.user.dto.LoginRequest;
-import com.escapees.my_room.domain.user.dto.LoginResponse;
-import com.escapees.my_room.domain.user.dto.SignUpRequest;
-import com.escapees.my_room.domain.user.dto.SignUpResponse;
+import com.escapees.my_room.domain.user.dto.*;
 import com.escapees.my_room.domain.user.service.UserService;
 import com.escapees.my_room.global.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,10 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,6 +30,13 @@ public class UserController {
     @Operation(summary = "로그인")
     public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = userService.login(request);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @GetMapping("/search")
+    @Operation(summary = "닉네임으로 유저 검색")
+    public ResponseEntity<ApiResponse<UserSearchResponse>> searchByNickname(@RequestParam String nickname) {
+        UserSearchResponse response = userService.searchByNickname(nickname);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 }
