@@ -2,7 +2,7 @@ spring:
   config:
     import: optional:file:./.env[.properties]
   application:
-    name: pro-medicine
+    name: my-room
 
   datasource:
     url: ${MYSQL_URL}
