@@ -11,6 +11,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -22,7 +25,7 @@ public class UserService {
 
     @Transactional
     public SignUpResponse signUp(SignUpRequest request) {
-        String username = request.username().toLowerCase();
+        String username = request.username().toLowerCase(Locale.ROOT);
         if (userRepository.existsByUsername(username)) throw new BusinessException(ErrorCode.USERNAME_DUPLICATED);
         if (userRepository.existsByNickname(request.nickname())) throw new BusinessException(ErrorCode.NICKNAME_DUPLICATED);
         User user = User.create(username, passwordEncoder.encode(request.password()), request.nickname());
@@ -30,16 +33,24 @@ public class UserService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        String username = request.username().toLowerCase();
+        String username = request.username().toLowerCase(Locale.ROOT);
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new BusinessException(ErrorCode.LOGIN_FAILED));
         if (!passwordEncoder.matches(request.password(), user.getPassword())) throw new BusinessException(ErrorCode.LOGIN_FAILED);
         return new LoginResponse(jwtProvider.createToken(user.getUserId()));
     }
 
-    public UserSearchResponse searchByNickname(String nickname) {
-        User user = userRepository.findByNickname(nickname)
+    public List<UserSearchResponse> searchByNickname(Long userId, String nickname) {
+        return userRepository.findByNicknameContaining(nickname).stream()
+                .filter(u -> !u.getUserId().equals(userId))
+                .limit(20)
+                .map(UserSearchResponse::from)
+                .toList();
+    }
+
+    public UserSearchResponse getMe(Long userId) {
+        return userRepository.findById(userId)
+                .map(UserSearchResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-        return UserSearchResponse.from(user);
     }
 }

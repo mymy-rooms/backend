@@ -48,7 +48,7 @@ public class DiaryController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
-    @PutMapping("/{diaryId}")
+    @PatchMapping("/{diaryId}")
     @Operation(summary = "수정")
     public ResponseEntity<ApiResponse<DiaryResponse>> update(@UserId Long userId,
                                                              @PathVariable Long diaryId,

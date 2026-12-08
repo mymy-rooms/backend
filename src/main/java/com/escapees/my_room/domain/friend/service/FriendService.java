@@ -53,6 +53,11 @@ public class FriendService {
         return toResponses(requests, userId);
     }
 
+    public List<FriendResponse> getSentRequests(Long userId) {
+        List<Friend> sent = friendRepository.findByFromUserIdAndStatus(userId, FriendStatus.PENDING);
+        return toResponses(sent, userId);
+    }
+
     @Transactional
     public void accept(Long userId, Long friendId) {
         Friend friend = findFriend(friendId);

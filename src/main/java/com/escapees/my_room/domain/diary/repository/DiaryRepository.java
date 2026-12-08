@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DiaryRepository extends JpaRepository<Diary, Long> {
-    List<Diary> findByUserIdAndDeletedAtIsNull(Long userId);
+    List<Diary> findByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long userId);
 
     Optional<Diary> findByUserIdAndDiaryIdAndDeletedAtIsNull(Long userId, Long diaryId);
 }

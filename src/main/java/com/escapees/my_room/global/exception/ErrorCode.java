@@ -19,6 +19,7 @@ public enum ErrorCode {
 
     // DIARY
     DIARY_NOT_FOUND(HttpStatus.NOT_FOUND, "D001", "기록을 찾을 수 없습니다."),
+    INVALID_COMPANION(HttpStatus.BAD_REQUEST, "D002", "유효하지 않은 동행 친구입니다."),
 
     // ROOM
     ROOM_NOT_FOUND(HttpStatus.NOT_FOUND, "R001", "테마를 찾을 수 없습니다."),

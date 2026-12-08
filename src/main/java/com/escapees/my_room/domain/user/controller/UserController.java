@@ -3,6 +3,7 @@ package com.escapees.my_room.domain.user.controller;
 import com.escapees.my_room.domain.user.dto.*;
 import com.escapees.my_room.domain.user.service.UserService;
 import com.escapees.my_room.global.common.ApiResponse;
+import com.escapees.my_room.global.jwt.UserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -10,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,8 +38,16 @@ public class UserController {
 
     @GetMapping("/search")
     @Operation(summary = "닉네임으로 유저 검색")
-    public ResponseEntity<ApiResponse<UserSearchResponse>> searchByNickname(@RequestParam String nickname) {
-        UserSearchResponse response = userService.searchByNickname(nickname);
+    public ResponseEntity<ApiResponse<List<UserSearchResponse>>> searchByNickname(@UserId Long userId,
+                                                                                 @RequestParam String nickname) {
+        List<UserSearchResponse> response = userService.searchByNickname(userId, nickname);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "내 정보")
+    public ResponseEntity<ApiResponse<UserSearchResponse>> me(@UserId Long userId) {
+        UserSearchResponse response = userService.getMe(userId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 }
