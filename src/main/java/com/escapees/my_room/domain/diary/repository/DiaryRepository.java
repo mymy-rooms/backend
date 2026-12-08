@@ -11,4 +11,6 @@ public interface DiaryRepository extends JpaRepository<Diary, Long> {
     List<Diary> findByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long userId);
 
     Optional<Diary> findByUserIdAndDiaryIdAndDeletedAtIsNull(Long userId, Long diaryId);
+
+    List<Diary> findByUserIdAndDeletedAtIsNullOrderByPlayedAtDescCreatedAtDesc(Long userId);
 }

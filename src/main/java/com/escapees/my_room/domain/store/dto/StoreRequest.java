@@ -1,9 +1,9 @@
 package com.escapees.my_room.domain.store.dto;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 public record StoreRequest(
-        @NotNull String storeName,
+        @NotBlank String storeName,
         String location
 ) {
 }

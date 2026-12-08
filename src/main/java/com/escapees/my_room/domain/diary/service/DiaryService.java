@@ -28,13 +28,13 @@ public class DiaryService {
 
     @Transactional
     public DiaryResponse create(Long userId, DiaryRequest request) {
-        Diary diary = diaryRepository.save(Diary.create(userId, request.roomName(), request.storeName(), request.score(), request.scary(), request.memo()));
+        Diary diary = diaryRepository.save(Diary.create(userId, request.roomName(), request.storeName(), request.score(), request.scary(), request.playedAt(), request.memo()));
         List<DiaryCompanion> companions = saveCompanions(userId, diary.getDiaryId(), request.companions());
         return DiaryResponse.from(diary, companions);
     }
 
     public List<DiaryResponse> getDiaries(Long userId) {
-        List<Diary> diaries = diaryRepository.findByUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(userId);
+        List<Diary> diaries = diaryRepository.findByUserIdAndDeletedAtIsNullOrderByPlayedAtDescCreatedAtDesc(userId);
         List<Long> ids = diaries.stream().map(Diary::getDiaryId).toList();
         Map<Long, List<DiaryCompanion>> byDiary = companionRepository.findByDiaryIdIn(ids).stream()
                 .collect(Collectors.groupingBy(DiaryCompanion::getDiaryId));
@@ -50,7 +50,7 @@ public class DiaryService {
     @Transactional
     public DiaryResponse update(Long userId, Long diaryId, DiaryUpdateRequest request) {
         Diary diary = findDiary(userId, diaryId);
-        diary.update(request.roomName(), request.storeName(), request.score(), request.scary(), request.memo());
+        diary.update(request.roomName(), request.storeName(), request.score(), request.scary(), request.playedAt(), request.memo());
         List<DiaryCompanion> companions;
         if (request.companions() != null) {
             companionRepository.deleteByDiaryId(diaryId);
