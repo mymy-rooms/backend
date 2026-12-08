@@ -2,6 +2,7 @@ package com.escapees.my_room.domain.diary.controller;
 
 import com.escapees.my_room.domain.diary.dto.DiaryRequest;
 import com.escapees.my_room.domain.diary.dto.DiaryResponse;
+import com.escapees.my_room.domain.diary.dto.DiaryUpdateRequest;
 import com.escapees.my_room.domain.diary.service.DiaryService;
 import com.escapees.my_room.global.common.ApiResponse;
 import com.escapees.my_room.global.jwt.UserId;
@@ -48,11 +49,11 @@ public class DiaryController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
-    @PutMapping("/{diaryId}")
+    @PatchMapping("/{diaryId}")
     @Operation(summary = "수정")
     public ResponseEntity<ApiResponse<DiaryResponse>> update(@UserId Long userId,
                                                              @PathVariable Long diaryId,
-                                                             @Valid @RequestBody DiaryRequest request) {
+                                                             @Valid @RequestBody DiaryUpdateRequest request) {
         DiaryResponse response = diaryService.update(userId, diaryId, request);
         return ResponseEntity.ok(ApiResponse.success(response));
     }

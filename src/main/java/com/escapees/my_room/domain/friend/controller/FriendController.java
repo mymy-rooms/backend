@@ -41,6 +41,13 @@ public class FriendController {
         return ResponseEntity.ok(ApiResponse.success(responses));
     }
 
+    @GetMapping("/requests/sent")
+    @Operation(summary = "보낸 친구 신청 목록")
+    public ResponseEntity<ApiResponse<List<FriendResponse>>> getSentRequests(@UserId Long userId) {
+        List<FriendResponse> responses = friendService.getSentRequests(userId);
+        return ResponseEntity.ok(ApiResponse.success(responses));
+    }
+
     @PatchMapping("/requests/{friendId}/accept")
     @Operation(summary = "친구 신청 수락")
     public ResponseEntity<Void> accept(@UserId Long userId, @PathVariable Long friendId) {

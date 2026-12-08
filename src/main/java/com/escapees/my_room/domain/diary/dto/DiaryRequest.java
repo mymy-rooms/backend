@@ -1,15 +1,19 @@
 package com.escapees.my_room.domain.diary.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
 
 public record DiaryRequest(
-        @NotBlank String roomName,
-        String storeName,
-        String withs,
+        @NotBlank @Size(max = 80) String roomName,
+        @Size(max = 100) String storeName,
+        @Valid @Size(max = 20) List<CompanionRequest> companions,
         @DecimalMin("0.0") @DecimalMax("5.0") Double score,
         @DecimalMin("0.0") @DecimalMax("5.0") Double scary,
-        String memo
+        @Size(max = 2000) String memo
 ) {
 }

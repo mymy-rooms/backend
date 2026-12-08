@@ -23,4 +23,6 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
             "and (f.toUserId = :userId or f.fromUserId = :userId)")
     List<Friend> findAllByUserIdAndStatus(@Param("userId") Long userId,
                                           @Param("status") FriendStatus friendStatus);
+
+    List<Friend> findByFromUserIdAndStatus(Long fromUserId, FriendStatus status);
 }

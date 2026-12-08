@@ -1,24 +1,27 @@
 package com.escapees.my_room.domain.diary.dto;
 
 import com.escapees.my_room.domain.diary.entity.Diary;
+import com.escapees.my_room.domain.diary.entity.DiaryCompanion;
+
+import java.util.List;
 
 public record DiaryResponse(
         Long diaryId,
         Long userId,
         String roomName,
         String storeName,
-        String withs,
+        List<CompanionResponse> companions,
         Double score,
         Double scary,
         String memo
 ) {
-    public static DiaryResponse from(Diary diary) {
+    public static DiaryResponse from(Diary diary, List<DiaryCompanion> companions) {
         return new DiaryResponse(
                 diary.getDiaryId(),
                 diary.getUserId(),
                 diary.getRoomName(),
                 diary.getStoreName(),
-                diary.getWiths(),
+                companions.stream().map(CompanionResponse::from).toList(),
                 diary.getScore(),
                 diary.getScary(),
                 diary.getMemo()
