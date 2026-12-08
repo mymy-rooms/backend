@@ -3,6 +3,7 @@ package com.escapees.my_room.domain.diary.service;
 import com.escapees.my_room.domain.diary.dto.CompanionRequest;
 import com.escapees.my_room.domain.diary.dto.DiaryRequest;
 import com.escapees.my_room.domain.diary.dto.DiaryResponse;
+import com.escapees.my_room.domain.diary.dto.DiaryUpdateRequest;
 import com.escapees.my_room.domain.diary.entity.Diary;
 import com.escapees.my_room.domain.diary.entity.DiaryCompanion;
 import com.escapees.my_room.domain.diary.repository.DiaryCompanionRepository;
@@ -47,7 +48,7 @@ public class DiaryService {
     }
 
     @Transactional
-    public DiaryResponse update(Long userId, Long diaryId, DiaryRequest request) {
+    public DiaryResponse update(Long userId, Long diaryId, DiaryUpdateRequest request) {
         Diary diary = findDiary(userId, diaryId);
         diary.update(request.roomName(), request.storeName(), request.score(), request.scary(), request.memo());
         List<DiaryCompanion> companions;
