@@ -26,13 +26,14 @@ public class User extends Timestamped {
     private String nickname;
 
     @Column(nullable = false)
-    private boolean wishPublic = true;
+    private boolean wishPublic;
 
     public static User create(String username, String password, String nickname) {
         return User.builder()
                 .username(username)
                 .password(password)
                 .nickname(nickname)
+                .wishPublic(false)
                 .build();
     }
 

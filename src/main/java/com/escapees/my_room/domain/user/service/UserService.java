@@ -51,7 +51,7 @@ public class UserService {
 
     public UserSearchResponse getMe(Long userId) {
         return userRepository.findById(userId)
-                .map(UserSearchResponse::from)
+                .map(MeResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
     }
 
