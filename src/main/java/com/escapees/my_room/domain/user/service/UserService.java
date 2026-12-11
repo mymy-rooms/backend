@@ -49,7 +49,7 @@ public class UserService {
                 .toList();
     }
 
-    public UserSearchResponse getMe(Long userId) {
+    public MeResponse getMe(Long userId) {
         return userRepository.findById(userId)
                 .map(MeResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));

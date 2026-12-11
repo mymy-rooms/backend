@@ -47,7 +47,7 @@ public class UserController {
     @GetMapping("/me")
     @Operation(summary = "내 정보")
     public ResponseEntity<ApiResponse<MeResponse>> me(@UserId Long userId) {
-        UserSearchResponse response = userService.getMe(userId);
+        MeResponse response = userService.getMe(userId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
