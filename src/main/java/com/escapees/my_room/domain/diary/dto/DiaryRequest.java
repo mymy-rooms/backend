@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public record DiaryRequest(
@@ -14,6 +15,7 @@ public record DiaryRequest(
         @Valid @Size(max = 20) List<CompanionRequest> companions,
         @DecimalMin("0.0") @DecimalMax("5.0") Double score,
         @DecimalMin("0.0") @DecimalMax("5.0") Double scary,
+        LocalDate playedAt,
         @Size(max = 2000) String memo
 ) {
 }

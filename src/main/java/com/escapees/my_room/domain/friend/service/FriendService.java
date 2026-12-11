@@ -9,6 +9,7 @@ import com.escapees.my_room.domain.friend.enums.FriendStatus;
 import com.escapees.my_room.domain.friend.repository.FriendRepository;
 import com.escapees.my_room.domain.user.entity.User;
 import com.escapees.my_room.domain.user.repository.UserRepository;
+import com.escapees.my_room.domain.wish.dto.FriendWishResponse;
 import com.escapees.my_room.domain.wish.service.WishService;
 import com.escapees.my_room.global.exception.BusinessException;
 import com.escapees.my_room.global.exception.ErrorCode;
@@ -85,7 +86,8 @@ public class FriendService {
         Long otherId = friend.getFromUserId().equals(userId) ? friend.getToUserId() : friend.getFromUserId();
         User other = userRepository.findById(otherId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-        return new FriendDetailResponse(friendId, other.getUserId(), other.getNickname(), wishService.getWishesOf(otherId));
+        List<FriendWishResponse> wishes = other.isWishPublic() ? wishService.getWishesOf(otherId) : List.of();
+        return new FriendDetailResponse(friendId, other.getUserId(), other.getNickname(), other.isWishPublic(), wishes);
     }
 
     private Friend findFriend(Long friendId) {

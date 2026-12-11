@@ -3,6 +3,7 @@ package com.escapees.my_room.domain.diary.dto;
 import com.escapees.my_room.domain.diary.entity.Diary;
 import com.escapees.my_room.domain.diary.entity.DiaryCompanion;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public record DiaryResponse(
@@ -13,6 +14,7 @@ public record DiaryResponse(
         List<CompanionResponse> companions,
         Double score,
         Double scary,
+        LocalDate playedAt,
         String memo
 ) {
     public static DiaryResponse from(Diary diary, List<DiaryCompanion> companions) {
@@ -24,6 +26,7 @@ public record DiaryResponse(
                 companions.stream().map(CompanionResponse::from).toList(),
                 diary.getScore(),
                 diary.getScary(),
+                diary.getPlayedAt(),
                 diary.getMemo()
         );
     }
