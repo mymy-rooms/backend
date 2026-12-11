@@ -41,6 +41,11 @@ public class UserService {
         return new LoginResponse(jwtProvider.createToken(user.getUserId()));
     }
 
+
+    public LoginResponse reissue(String token) {
+        return null;
+    }
+
     public List<UserSearchResponse> searchByNickname(Long userId, String nickname) {
         return userRepository.findByNicknameContaining(nickname).stream()
                 .filter(u -> !u.getUserId().equals(userId))

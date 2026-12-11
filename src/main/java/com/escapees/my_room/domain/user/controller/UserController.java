@@ -36,6 +36,14 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
+    @PostMapping("/reissue")
+    @Operation(summary = "토큰 재발급")
+    public ResponseEntity<ApiResponse<LoginResponse>> reissue(@RequestHeader("Authorization") String refreshToken) {
+        String token = refreshToken.replace("Bearer ", "");
+        LoginResponse response = userService.reissue(token);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
     @GetMapping("/search")
     @Operation(summary = "닉네임으로 유저 검색")
     public ResponseEntity<ApiResponse<List<UserSearchResponse>>> searchByNickname(@UserId Long userId,
