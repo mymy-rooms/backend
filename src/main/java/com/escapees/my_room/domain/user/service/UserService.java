@@ -6,6 +6,7 @@ import com.escapees.my_room.domain.user.repository.UserRepository;
 import com.escapees.my_room.global.exception.BusinessException;
 import com.escapees.my_room.global.exception.ErrorCode;
 import com.escapees.my_room.global.jwt.JwtProvider;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,5 +53,12 @@ public class UserService {
         return userRepository.findById(userId)
                 .map(UserSearchResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+    }
+
+    @Transactional
+    public void updateSettings(Long userId, @Valid UserSettingRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        user.changeWishPublic(request.wishPublic());
     }
 }

@@ -8,6 +8,7 @@ public record FriendDetailResponse(
         Long friendId,
         Long userId,
         String nickname,
+        boolean wishPublic,
         List<FriendWishResponse> wishes
 ) {
 }

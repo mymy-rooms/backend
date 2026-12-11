@@ -50,4 +50,12 @@ public class UserController {
         UserSearchResponse response = userService.getMe(userId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
+
+    @PatchMapping("/me/settings")
+    @Operation(summary = "내 설정 변경")
+    public ResponseEntity<Void> updateSettings(@UserId Long userId,
+                                               @Valid @RequestBody UserSettingRequest request) {
+        userService.updateSettings(userId, request);
+        return ResponseEntity.noContent().build();
+    }
 }
